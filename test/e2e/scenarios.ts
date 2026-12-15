@@ -2532,10 +2532,12 @@ export const scenarios: Scenario[] = [
     await delay(500);
     await screenshot(ctx, 'tut-pdf-2-answer');
     await reportLive(ctx, { step: 'tutorial-pdf-chat', answer: answer.textContent });
-    // A long document: SeekChat picks the pages that fit the question and says which ones it read.
+    // A long document: with a small window SeekChat picks the pages that fit the question; a large one (e.g. 196k
+    // tokens) takes the whole thesis. Either panel is fine – the size check must have run.
     const long = ctx.tut['tud-diss-ueberoertliche-raumplanung.pdf'];
     const longSection = await openSectionInLibrary(long.id);
-    await waitFor('strategy panel of the long document', () => /zu groß|too large/i.test(longSection.textContent || '') || null, 90000);
+    await waitFor('size panel of the long document',
+      () => /zu groß|too large|Passt vollständig|Fits into the context/i.test(longSection.textContent || '') || null, 90000);
     await delay(500);
     await screenshot(ctx, 'tut-pdf-3-long-document');
     const longAnswer = await askThroughUi(longSection,
