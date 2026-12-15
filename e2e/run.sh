@@ -5,11 +5,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# ZOTERO_VERSION: default = current release; "all" = newest build of every major (7 … current), one run each.
+# ZOTERO_VERSION: default = current release; "all" = newest build of every major (7 … current), one run each;
+# "beta" / "dev" = the newest build of that channel (e.g. 11.0-beta.11+301205bfe, the next major before its release).
 if [ "${ZOTERO_VERSION:-}" = all ]; then
   rc=0
   for v in $(e2e/zotero-versions.sh); do ZOTERO_VERSION=$v "$0" "$@" || rc=1; done
   exit $rc
+fi
+if [ "${ZOTERO_VERSION:-}" = beta ] || [ "${ZOTERO_VERSION:-}" = dev ]; then
+  ZOTERO_VERSION=$(curl -fsSI "https://www.zotero.org/download/client/dl?channel=$ZOTERO_VERSION&platform=linux-x86_64" \
+    | tr -d '\r' | sed -n 's#^[Ll]ocation:.*/\(beta\|dev\)/\([^/]*\)/.*#\2#p' | head -1 | sed 's/%2B/+/g')
+  [ -n "$ZOTERO_VERSION" ] || { echo "cannot find the current Zotero beta/dev build" >&2; exit 1; }
 fi
 ZOTERO_VERSION=${ZOTERO_VERSION:-$(e2e/zotero-versions.sh latest)}
 
@@ -65,6 +71,6 @@ REF_ASSETS=${E2E_REF_ASSETS:-../zotero-reference_src/test/assets}
   -v "$PWD/dist":/dist:ro -v "$PWD/e2e/out":/out \
   -v "$PWD/test/assets":/assets:ro \
   -e E2E_ONLY="${E2E_ONLY:-}" \
-  -e E2E_TIMEOUT="${E2E_TIMEOUT:-$([ -n "${E2E_LIVE_URL:-}" ] && echo 600 || echo 240)}" \
+  -e E2E_TIMEOUT="${E2E_TIMEOUT:-$([ -n "${E2E_LIVE_URL:-}" ] && echo 2400 || echo 240)}" \
   "${LIVE[@]}" \
   seekchat-e2e:latest

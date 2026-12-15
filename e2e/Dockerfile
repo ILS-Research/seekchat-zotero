@@ -10,7 +10,10 @@ RUN apt-get update \
 
 ARG ZOTERO_VERSION=10.0.6
 # Zotero 7 ships as .tar.bz2, Zotero 8+ as .tar.xz.
-RUN base="https://download.zotero.org/client/release/${ZOTERO_VERSION}/Zotero-${ZOTERO_VERSION}_linux-x86_64" \
+# Beta and dev builds (e.g. 11.0-beta.11+301205bfe) live in their own channel, "+" URL-encoded.
+RUN channel=release; case "$ZOTERO_VERSION" in *-beta*) channel=beta;; *-dev*) channel=dev;; esac \
+ && v=$(echo "$ZOTERO_VERSION" | sed 's/+/%2B/g') \
+ && base="https://download.zotero.org/client/$channel/$v/Zotero-${v}_linux-x86_64" \
  && (curl -fsSL "$base.tar.xz" | tar -xJ -C /opt || curl -fsSL "$base.tar.bz2" | tar -xj -C /opt) \
  && mv /opt/Zotero_linux-x86_64 /opt/zotero
 
