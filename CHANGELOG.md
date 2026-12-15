@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.10 – 2026-12-15 (XPI version 1.0.0rc10)
+
+- **Zotero 11:** SeekChatZot loads in Zotero 11 (`strict_max_version` 11.0.*). The library chat, the tool chat and
+  the context menu read the selected collection and library through Zotero 11's multi-selection calls
+  (`getSelectedCollections()`, `getSelectedLibraryIDs()`); the old ones throw there. Tested with 11.0-beta.11.
+- E2E: `ZOTERO_VERSION=beta` tests the next Zotero; live runs get 2400 s.
+
 ## 1.0.0-rc.9 – 2026-12-15 (XPI version 1.0.0rc9)
 
 - **Fix: models behind LiteLLM (e.g. vLLM) got far too small a document budget.** The context window LiteLLM reports
