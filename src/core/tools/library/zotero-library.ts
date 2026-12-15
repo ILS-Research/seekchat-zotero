@@ -16,6 +16,7 @@ import {
   MAX_TAGS_PER_ITEM, stringArg, yearOf, findCollection,
   type CollectionNode, type ItemSummary, type MergedHit, type SourceHit, type SourceID, type SourceStatus,
 } from './summary';
+import { selectedCollection, selectedLibraryID } from '../../../util/zotero-pane';
 
 const L = logger('Library');
 
@@ -324,8 +325,8 @@ export function currentSelection(): Record<string, unknown> {
   const unique = [...new Map(items.map((i) => [i.id, i])).values()];
   out.selectedItems = unique.slice(0, MAX_SELECTED).map(summarize);
   if (unique.length > MAX_SELECTED) out.moreSelected = unique.length - MAX_SELECTED;
-  const collection = pane?.getSelectedCollection?.();
-  const libraryID = pane?.getSelectedLibraryID?.();
+  const collection = selectedCollection(pane);
+  const libraryID = selectedLibraryID(pane);
   if (collection) {
     const paths = collectionPaths(collectionNodes(collection.libraryID), 10000);
     out.collection = { key: collection.key, path: paths.find((p) => p.key === collection.key)?.path || collection.name };

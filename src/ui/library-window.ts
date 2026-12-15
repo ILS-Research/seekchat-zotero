@@ -24,6 +24,7 @@ import { TurnListView } from './turn-view';
 import { t, tn } from '../i18n';
 import { saveChat, withFeedback } from './save-chat';
 import { saveAnswerAsNote, saveLibraryChatAsNote } from './save-note';
+import { selectedCollection, selectedLibraryID } from '../util/zotero-pane';
 
 const HTML_NS = 'http://www.w3.org/1999/xhtml';
 const WINDOW_URL = 'chrome://seekchat/content/libraryChat.xhtml';
@@ -48,9 +49,9 @@ export function currentScope(win: any = Zotero.getMainWindow()): LibraryScope {
   const pane = win.ZoteroPane;
   const items = (pane.getSelectedItems?.() || []) as any[];
   if (items.length > 1) return itemsScope(items);
-  const collection = pane.getSelectedCollection?.();
+  const collection = selectedCollection(pane);
   if (collection) return collectionScope(collection);
-  return libraryScope(pane.getSelectedLibraryID?.() ?? Zotero.Libraries.userLibraryID);
+  return libraryScope(selectedLibraryID(pane) ?? Zotero.Libraries.userLibraryID);
 }
 
 /**
@@ -71,7 +72,7 @@ export function scopeChoices(current: LibraryScope | null, win: any = Zotero.get
   const pane = win?.ZoteroPane;
   const items = (pane?.getSelectedItems?.() || []) as any[];
   if (items.length > 1) add(() => itemsScope(items));
-  const collection = pane?.getSelectedCollection?.();
+  const collection = selectedCollection(pane);
   if (collection) add(() => collectionScope(collection));
   for (const lib of Zotero.Libraries.getAll()) {
     if (lib.libraryType === 'user' || lib.libraryType === 'group') add(() => libraryScope(lib.libraryID));

@@ -11,6 +11,7 @@ import {
   currentSelection, DEFAULT_PARTS, fieldValues, itemByKey, itemDetails, listCollections, listTags, searchLibrary, summarize,
   type ItemPart, type SearchArgs,
 } from './zotero-library';
+import { selectedLibraryID } from '../../../util/zotero-pane';
 
 const STRING = { type: 'string' };
 
@@ -169,7 +170,7 @@ export const getSelectionTool = (): Tool => ({
     const items = (sel.selectedItems as any[]) || [];
     ctx.run.status = tn('libtools.selection.items', items.length);
     ctx.run.items = items.map((s) => {
-      const item = itemByKey(ctx.target.libraryID, s.key) || Zotero.Items.getByLibraryAndKey(Zotero.getMainWindow()?.ZoteroPane?.getSelectedLibraryID?.(), s.key);
+      const item = itemByKey(ctx.target.libraryID, s.key) || Zotero.Items.getByLibraryAndKey(selectedLibraryID(Zotero.getMainWindow()?.ZoteroPane), s.key);
       return { label: s.label, itemID: item?.id };
     });
     ctx.run.state = 'done';

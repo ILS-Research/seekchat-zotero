@@ -13,6 +13,7 @@ import { t } from '../i18n';
 import { getPrefsPaneID } from './library-window';
 import { saveChat } from './save-chat';
 import { choiceAvailable, effectiveOption, isToolEnabled, isToolUsable, setToolEnabled, setToolOption, storedOption } from '../core/tools/settings';
+import { selectedCollection, selectedLibraryID } from '../util/zotero-pane';
 
 const HTML_NS = 'http://www.w3.org/1999/xhtml';
 const WINDOW_URL = 'chrome://seekchat/content/toolsChat.xhtml';
@@ -30,11 +31,11 @@ export function targetChoices(current: ToolTarget | null, win: any = Zotero.getM
   const add = (target: ToolTarget) => {
     if (!list.some((x) => targetKey(x) === targetKey(target))) list.push(target);
   };
-  const collection = win?.ZoteroPane?.getSelectedCollection?.();
+  const collection = selectedCollection(win?.ZoteroPane);
   if (collection && Zotero.Libraries.get(collection.libraryID)?.editable) {
     add({ libraryID: collection.libraryID, collectionID: collection.id, label: t('tools.targetCollection', { name: collection.name }) });
   }
-  const selectedLib = win?.ZoteroPane?.getSelectedLibraryID?.();
+  const selectedLib = selectedLibraryID(win?.ZoteroPane);
   const libs = Zotero.Libraries.getAll().filter((l: any) => (l.libraryType === 'user' || l.libraryType === 'group') && l.editable);
   libs.sort((a: any, b: any) => Number(b.libraryID === selectedLib) - Number(a.libraryID === selectedLib));
   for (const lib of libs) add({ libraryID: lib.libraryID, label: lib.name });

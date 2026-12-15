@@ -34,6 +34,7 @@ import type { ToolRun, Turn } from '../../src/core/turn';
 import { probeCertificate, readCerts, upsertCert, writeCerts } from '../../src/core/certs';
 import { decideCertificate, forgetServer, resetTlsChecks } from '../../src/core/tls';
 import { getPref } from '../../src/prefs';
+import { selectedCollection } from '../../src/util/zotero-pane';
 
 type Scenario = [string, (ctx: E2EContext) => Promise<void>];
 
@@ -1422,7 +1423,7 @@ export const scenarios: Scenario[] = [
     col.name = 'SeekChat Import E2E';
     await col.saveTx();
     await win.ZoteroPane.collectionsView.selectByID(`C${col.id}`);
-    await waitFor('collection selected', () => win.ZoteroPane.getSelectedCollection()?.id === col.id, 5000);
+    await waitFor('collection selected', () => selectedCollection(win.ZoteroPane)?.id === col.id, 5000);
     button.doCommand();
     const toolsWin = await waitFor('tool chat window', () => getToolsChatWindow(), 10000);
     const view = await waitFor('tool chat view', () => getToolsChatView(), 10000);
