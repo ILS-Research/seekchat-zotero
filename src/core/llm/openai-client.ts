@@ -68,14 +68,19 @@ export class OpenAiClient implements LlmClient {
 
   /**
    * /v1/models: vLLM reports max_model_len (the window it serves), some servers context_length/context_window.
-   * When it says nothing, Ollama's native API is asked (ollama-probe.ts).
+   * When it says nothing, Ollama's native API is asked (ollama-probe.ts). LiteLLM's max_input_tokens comes last: for
+   * Ollama models behind LiteLLM it is the model's maximum (Ollama's own answer wins), for vLLM models the window the
+   * proxy is configured with.
    */
   async modelInfo(model: string, signal?: AbortSignal): Promise<ModelInfo> {
     const resp = await request(this.api, '/models', { method: 'GET', signal });
     const entry = ((await resp.json()).data || []).find((m: any) => m.id === model) || {};
     const n = [entry.max_model_len, entry.context_length, entry.context_window].find((v) => typeof v === 'number' && v > 0);
     if (n) return { configuredContext: n };
-    return (await probeOllama(this.cfg, model, signal)) || {};
+    const ollama = await probeOllama(this.cfg, model, signal);
+    if (ollama) return ollama;
+    const proxy = entry.max_input_tokens;
+    return typeof proxy === 'number' && proxy > 0 ? { configuredContext: proxy } : {};
   }
 
   async streamChat(req: ChatRequest, onDelta: (text: string) => void): Promise<string> {

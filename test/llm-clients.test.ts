@@ -73,6 +73,18 @@ test('window: /v1/models first (vLLM max_model_len), else Ollama read-only via /
   await withFetch([() => Response.json({ data: [{ id: 'a' }] }), () => new Response('not found', { status: 404 })], async () => {
     assert.deepEqual(await new OpenAiClient(LOCAL).modelInfo('a'), {});
   });
+  // LiteLLM in front of vLLM: max_input_tokens when Ollama does not know the model.
+  await withFetch([() => Response.json({ data: [{ id: 'q', max_input_tokens: 196608 }] }), () => new Response('not found', { status: 404 })], async () => {
+    assert.deepEqual(await new OpenAiClient(LOCAL).modelInfo('q'), { configuredContext: 196608 });
+  });
+  // LiteLLM in front of Ollama: Ollama's answer wins over the model maximum in max_input_tokens.
+  await withFetch([
+    () => Response.json({ data: [{ id: 'g', max_input_tokens: 262144 }] }),
+    () => Response.json({ parameters: 'num_ctx 131072' }),
+    () => Response.json({ models: [] }),
+  ], async () => {
+    assert.equal((await new OpenAiClient(LOCAL).modelInfo('g')).configuredContext, 131072);
+  });
 });
 
 test('thinking switch: Ollama reasoning_effort and template kwargs; dropped once on HTTP 400 about it', async () => {

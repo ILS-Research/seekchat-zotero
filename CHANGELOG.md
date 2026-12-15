@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.9 – 2026-12-15 (XPI version 1.0.0rc9)
+
+- **Fix: models behind LiteLLM (e.g. vLLM) got far too small a document budget.** The context window LiteLLM reports
+  in `/v1/models` (`max_input_tokens`) was ignored, so SeekChatZot fell back to the manual settings (~11k tokens)
+  and called many documents "too large for the context" (e.g. `qwen3_8_27b_128k` with 196608 tokens). It is now
+  used when neither the server (`max_model_len`) nor Ollama's own API knows the window.
+
 ## 1.0.0-rc.8 – 2026-10-13 (XPI version 1.0.0rc8)
 
 - **Fix: tool calls failed with servers that repeat the tool name in every stream chunk** (e.g. qwen3 via Ollama):
